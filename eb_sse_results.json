@@ -1,0 +1,315 @@
+{
+  "framework": "EB-SSE (Epoch-Bounded Searchable Encryption)",
+  "scriptVersion": "v3",
+  "generatedAt": "2026-12-04T20:11:12.469Z",
+  "environment": {
+    "node": "v24.15.0",
+    "platform": "win32 10.0.19045",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i5-3470 CPU @ 3.20GHz",
+    "logicalCpus": 4,
+    "totalMemGB": 7.9
+  },
+  "parameters": {
+    "scales": [
+      500,
+      1000,
+      2500,
+      5000
+    ],
+    "epochs": 12,
+    "runs": 5,
+    "queries": 500,
+    "warmupQueries": 200,
+    "seed": 1337,
+    "tagHex": 16,
+    "kwPerRecord": 3,
+    "protoRecords": 60,
+    "protoEpochs": 6,
+    "out": "eb_sse_results.json",
+    "vocabularySize": 24
+  },
+  "methodology": {
+    "workload": "Synthetic psychiatric-style records, 200-1999 B notes, 3 keywords/record drawn independently of the epoch (keywords recur across epochs).",
+    "bytes": "metadataVsOffChainReduction = (iv+ciphertext+authTag bytes - on-ledger metadata JSON bytes) / (iv+ciphertext+authTag bytes). Depends on payload size; see payloadSensitivity.",
+    "latency": "Per-query wall time via process.hrtime (ns). Includes trapdoor/token HMAC and lookup; epoch keys are assumed already held by the authorised clinician. 200 warm-up queries discarded; method order rotated per run. Mean +/- sample SD (n-1) across runs.",
+    "baselines": "unindexed = linear scan over plaintext records; staticSSE = one key for all epochs + post-filter by epoch; counterFPSSE = simplified counter-based baseline (labels HMAC(K, kw|counter), search walks all counters); not Sophos or any specific published scheme.",
+    "isolation": "Trapdoors from epoch a are replayed against every other epoch, once against a tag-only index (no epoch namespace) and once against composite keys. Static SSE goes through the same audit as a positive control and must leak.",
+    "excludedFromScope": "Fabric endorsement/commit latency and live IPFS transfer are NOT measured. CIDs are CIDv0-formatted identifiers over the ciphertext, not real IPFS DAG hashes."
+  },
+  "prototype": {
+    "table": "Table 2 - prototype run",
+    "records": 60,
+    "epochs": 6,
+    "runs": 5,
+    "batchSetupMs_coldFirstRun": 8.104,
+    "batchSetupMs_warmRuns": {
+      "mean": 8.911,
+      "sd": 1.403
+    },
+    "bytes_firstRun": {
+      "plaintextPayload": 68568,
+      "offChainEncryptedBundle": 70248,
+      "onLedgerMetadata": 9090,
+      "metadataVsOffChainReductionPct": 87.06
+    },
+    "crypto": {
+      "sampled": 300,
+      "roundTripOk": 300,
+      "wrongEpochKeyRejected": 300,
+      "aadTamperRejected": 300
+    },
+    "isolation": {
+      "ebSSE_crossEpochMatches_tagOnlyIndex": 0,
+      "ebSSE_crossEpochMatches_compositeLookup": 0,
+      "staticSSE_crossEpochMatches_positiveControl": 4500,
+      "trapdoorsTested": 144,
+      "crossEpochLookupsTested": 720,
+      "tagCollisionsAcrossEpochs": 0
+    }
+  },
+  "scales": [
+    {
+      "records": 500,
+      "epochs": 12,
+      "runs": 5,
+      "queriesPerRun": 500,
+      "ebSSE_setupMs": {
+        "mean": 66.585,
+        "sd": 11.942
+      },
+      "queryLatencyMs": {
+        "unindexed": {
+          "mean": 0.007,
+          "sd": 0
+        },
+        "staticSSE": {
+          "mean": 0.011,
+          "sd": 0.006
+        },
+        "counterFPSSE": {
+          "mean": 0.433,
+          "sd": 0.025
+        },
+        "ebSSE": {
+          "mean": 0.009,
+          "sd": 0
+        }
+      },
+      "bytesMeanOverRuns": {
+        "plaintextPayload": 563541,
+        "offChainEncryptedBundle": 577541,
+        "onLedgerMetadata": 76372,
+        "metadataPerRecord": 152.7,
+        "metadataVsOffChainReductionPct": 86.78
+      },
+      "isolation": {
+        "ebSSE_crossEpochMatches_tagOnlyIndex": 0,
+        "ebSSE_crossEpochMatches_compositeLookup": 0,
+        "staticSSE_crossEpochMatches_positiveControl": 82500,
+        "trapdoorsTested": 288,
+        "crossEpochLookupsTested": 3168,
+        "tagCollisionsAcrossEpochs": 0
+      },
+      "crypto": {
+        "sampled": 1250,
+        "roundTripOk": 1250,
+        "wrongEpochKeyRejected": 1250,
+        "aadTamperRejected": 1250
+      },
+      "correctness": {
+        "queriesChecked": 2500,
+        "nonEmptyResultQueries": 2478,
+        "mismatchesVsPlaintextGroundTruth": 0
+      },
+      "resultCountChecksum": 73084
+    },
+    {
+      "records": 1000,
+      "epochs": 12,
+      "runs": 5,
+      "queriesPerRun": 500,
+      "ebSSE_setupMs": {
+        "mean": 113.057,
+        "sd": 6.25
+      },
+      "queryLatencyMs": {
+        "unindexed": {
+          "mean": 0.013,
+          "sd": 0.001
+        },
+        "staticSSE": {
+          "mean": 0.009,
+          "sd": 0.001
+        },
+        "counterFPSSE": {
+          "mean": 0.84,
+          "sd": 0.061
+        },
+        "ebSSE": {
+          "mean": 0.009,
+          "sd": 0.001
+        }
+      },
+      "bytesMeanOverRuns": {
+        "plaintextPayload": 1142276,
+        "offChainEncryptedBundle": 1170276,
+        "onLedgerMetadata": 152856,
+        "metadataPerRecord": 152.9,
+        "metadataVsOffChainReductionPct": 86.94
+      },
+      "isolation": {
+        "ebSSE_crossEpochMatches_tagOnlyIndex": 0,
+        "ebSSE_crossEpochMatches_compositeLookup": 0,
+        "staticSSE_crossEpochMatches_positiveControl": 165000,
+        "trapdoorsTested": 288,
+        "crossEpochLookupsTested": 3168,
+        "tagCollisionsAcrossEpochs": 0
+      },
+      "crypto": {
+        "sampled": 1000,
+        "roundTripOk": 1000,
+        "wrongEpochKeyRejected": 1000,
+        "aadTamperRejected": 1000
+      },
+      "correctness": {
+        "queriesChecked": 2500,
+        "nonEmptyResultQueries": 2500,
+        "mismatchesVsPlaintextGroundTruth": 0
+      },
+      "resultCountChecksum": 144136
+    },
+    {
+      "records": 2500,
+      "epochs": 12,
+      "runs": 5,
+      "queriesPerRun": 500,
+      "ebSSE_setupMs": {
+        "mean": 253.79,
+        "sd": 15.117
+      },
+      "queryLatencyMs": {
+        "unindexed": {
+          "mean": 0.02,
+          "sd": 0.009
+        },
+        "staticSSE": {
+          "mean": 0.011,
+          "sd": 0.003
+        },
+        "counterFPSSE": {
+          "mean": 2.091,
+          "sd": 0.075
+        },
+        "ebSSE": {
+          "mean": 0.009,
+          "sd": 0.001
+        }
+      },
+      "bytesMeanOverRuns": {
+        "plaintextPayload": 2845496,
+        "offChainEncryptedBundle": 2915496,
+        "onLedgerMetadata": 383806,
+        "metadataPerRecord": 153.5,
+        "metadataVsOffChainReductionPct": 86.84
+      },
+      "isolation": {
+        "ebSSE_crossEpochMatches_tagOnlyIndex": 0,
+        "ebSSE_crossEpochMatches_compositeLookup": 0,
+        "staticSSE_crossEpochMatches_positiveControl": 412500,
+        "trapdoorsTested": 288,
+        "crossEpochLookupsTested": 3168,
+        "tagCollisionsAcrossEpochs": 0
+      },
+      "crypto": {
+        "sampled": 1045,
+        "roundTripOk": 1045,
+        "wrongEpochKeyRejected": 1045,
+        "aadTamperRejected": 1045
+      },
+      "correctness": {
+        "queriesChecked": 2500,
+        "nonEmptyResultQueries": 2500,
+        "mismatchesVsPlaintextGroundTruth": 0
+      },
+      "resultCountChecksum": 362480
+    },
+    {
+      "records": 5000,
+      "epochs": 12,
+      "runs": 5,
+      "queriesPerRun": 500,
+      "ebSSE_setupMs": {
+        "mean": 500.716,
+        "sd": 26.739
+      },
+      "queryLatencyMs": {
+        "unindexed": {
+          "mean": 0.028,
+          "sd": 0.005
+        },
+        "staticSSE": {
+          "mean": 0.016,
+          "sd": 0
+        },
+        "counterFPSSE": {
+          "mean": 4.256,
+          "sd": 0.094
+        },
+        "ebSSE": {
+          "mean": 0.01,
+          "sd": 0
+        }
+      },
+      "bytesMeanOverRuns": {
+        "plaintextPayload": 5719237,
+        "offChainEncryptedBundle": 5859237,
+        "onLedgerMetadata": 768722,
+        "metadataPerRecord": 153.7,
+        "metadataVsOffChainReductionPct": 86.88
+      },
+      "isolation": {
+        "ebSSE_crossEpochMatches_tagOnlyIndex": 0,
+        "ebSSE_crossEpochMatches_compositeLookup": 0,
+        "staticSSE_crossEpochMatches_positiveControl": 825000,
+        "trapdoorsTested": 288,
+        "crossEpochLookupsTested": 3168,
+        "tagCollisionsAcrossEpochs": 0
+      },
+      "crypto": {
+        "sampled": 1000,
+        "roundTripOk": 1000,
+        "wrongEpochKeyRejected": 1000,
+        "aadTamperRejected": 1000
+      },
+      "correctness": {
+        "queriesChecked": 2500,
+        "nonEmptyResultQueries": 2500,
+        "mismatchesVsPlaintextGroundTruth": 0
+      },
+      "resultCountChecksum": 724984
+    }
+  ],
+  "payloadSensitivity": [
+    {
+      "payloadBytes": 100,
+      "metadataVsOffChainReductionPct": -20.08
+    },
+    {
+      "payloadBytes": 500,
+      "metadataVsOffChainReductionPct": 70.89
+    },
+    {
+      "payloadBytes": 1000,
+      "metadataVsOffChainReductionPct": 85.05
+    },
+    {
+      "payloadBytes": 2000,
+      "metadataVsOffChainReductionPct": 92.42
+    },
+    {
+      "payloadBytes": 10000,
+      "metadataVsOffChainReductionPct": 98.47
+    }
+  ]
+}
